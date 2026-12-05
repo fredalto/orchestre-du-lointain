@@ -226,12 +226,16 @@ function archives(events) {
 }
 function sections(now) {
   const lists = splitConcerts(now);
+  const day = parisDay(now);
+  const holidays = day >= '2026-12-06' && day < '2027-01-01';
+  const nextDates = '<p class="empty-concerts">De nouvelles dates pour venir nous écouter seront annoncées prochainement.</p>';
+  const holidayMessage = '<p class="empty-concerts">Toute l’équipe de l’Orchestre du Lointain vous souhaite de très belles fêtes de fin d’année. Merci pour ces moments de musique partagés !</p>';
   return {
-    hero: hero(lists.upcoming[0]),
-    home: lists.upcoming.slice(0,3).map(home).join('\n') || '<p class="empty-concerts">De nouvelles dates seront annoncées prochainement. Retrouvez nos précédents concerts dans les archives.</p>',
-    upcoming: lists.upcoming.map(upcoming).join('\n') || '<p class="empty-concerts">De nouvelles dates seront annoncées prochainement.</p>',
+    hero: !lists.upcoming.length && holidays ? '<p class="hero-no-event">Bonnes fêtes de fin d’année !</p>' : hero(lists.upcoming[0]),
+    home: lists.upcoming.slice(0,3).map(home).join('\n') || (holidays ? holidayMessage : '') + nextDates,
+    upcoming: lists.upcoming.map(upcoming).join('\n') || (holidays ? holidayMessage : '') + nextDates,
     archives: archives(lists.past),
-    heading: lists.upcoming.length === 1 ? 'Prochain concert' : 'Prochains concerts'
+    heading: lists.upcoming.length ? (lists.upcoming.length === 1 ? 'Prochain concert' : 'Prochains concerts') : (holidays ? 'Bonnes fêtes de fin d’année !' : 'De nouvelles dates à venir')
   };
 }
 const api = {concerts, splitConcerts, sections, parisDay};
